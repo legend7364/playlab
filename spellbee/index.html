@@ -336,13 +336,13 @@
   <div class="panel">
     <h2>For teachers &amp; parents</h2>
     <ul>
-      <li><b>The climb:</b> 6 levels of 10 words each, from Base Camp to the Summit. Finishing a level plants a flag and moves the climber up the mountain. At the top, the child rings the Summit Bell.</li>
+      <li><b>The climb:</b> 6 levels of 25 words (150 in all). Each time a level is played, 10 words are picked, starting with words the child hasn't seen yet. The climb goes from Base Camp to the Summit. Finishing a level plants a flag and moves the climber up the mountain. At the top, the child rings the Summit Bell.</li>
       <li><b>Scoring:</b> 10 points on the 1st try, then 8, 6, 4, 2. After 5 tries the word is shown, the child types it once (+1 "Brave Try") and it goes to the <b>Practice Tent</b> for review.</li>
       <li><b>Hints grow with each try:</b> the word is said slowly → number of letters → first and last letters → most letters filled in. The meaning and an example sentence are always one tap away.</li>
       <li><b>Voice:</b> the game uses a British English female voice from the device. The most natural voices are in Microsoft Edge (Sonia/Libby) and Chrome (Google UK English Female).</li>
       <li><b>Speak letters</b> uses the browser's speech recognition (Chrome or Edge). In Chrome, audio is processed by Google's speech service. The game stores no audio. Typing always works too.</li>
       <li><b>Privacy:</b> progress is saved only in this device's browser. Use nicknames, not full names.</li>
-      <li><b>Word list:</b> 60 Class 4 words using British/Indian spelling (colour, favourite). American spellings are also accepted.</li>
+      <li><b>Word list:</b> 150 Class 4 words using British/Indian spelling (colour, favourite). American spellings are also accepted.</li>
     </ul>
     <p><b>Attempt log:</b> <span id="logCount">0</span> attempts recorded on this device. Download it as a CSV to see which words and hints work best.</p>
     <div class="row" style="margin:10px 0">
@@ -383,74 +383,177 @@
 
 /* =====================================================================
    WORD BANK — [word, meaning, sentence, tip, [accepted variants]]
-   Ordered from easiest to hardest; split into 6 levels of 10.
+   6 levels of 25 words, easiest to hardest. Each climb picks 10 from the level, favouring words not seen yet.
    ===================================================================== */
 const ALL_WORDS = [
-  ["friend","a person you like, who likes you too","My friend shared her umbrella with me in the rain.","fr-I-E-nd: a friend stays with you till the END."],
-  ["yellow","the colour of a ripe banana","The sunflower is bright yellow.","Double L in the middle: ye-LL-ow."],
-  ["rabbit","a small animal with long ears that hops","The rabbit nibbled a fresh carrot.","Double B: ra-BB-it."],
-  ["animal","a living thing that can move, like a dog or an elephant","The elephant is the biggest animal in our zoo.","Say it in parts: an-i-mal."],
-  ["window","an opening in a wall, with glass, that lets in light","Please open the window to let in the breeze.","win + dow."],
-  ["basket","a container made of woven strips","She carried mangoes in a basket.","bas + ket."],
-  ["summer","the hottest season of the year","We visit Grandma every summer.","Double M: su-MM-er."],
-  ["bottle","a container for liquids, with a narrow neck","Fill your water bottle before the trip.","Double T: bo-TT-le."],
-  ["orange","a round, juicy fruit; also a colour","I had a sweet orange at lunch.","or + ange."],
-  ["morning","the early part of the day","The birds sing every morning.","morn + ing."],
-
-  ["because","for the reason that","I wore a raincoat because it was raining.","Big Elephants Can Always Understand Small Elephants!"],
-  ["people","men, women and children","Many people came to watch the boat race.","There's a quiet O hiding in it: pe-O-ple."],
-  ["kitchen","the room where food is cooked","Amma is making dosa in the kitchen.","Don't forget the quiet T: ki-T-chen."],
-  ["pencil","a tool for writing, with a grey lead inside","Sharpen your pencil before the test.","It ends with -cil, not -sil."],
-  ["laugh","to make happy sounds when something is funny","The clown made all the children laugh.","The 'f' sound is spelled GH: lau-GH."],
-  ["balloon","a rubber bag filled with air","The red balloon floated up into the sky.","Two L's AND two O's: ba-LL-OO-n."],
-  ["ladder","a set of steps used for climbing","Appa climbed the ladder to clean the fan.","Double D: la-DD-er."],
-  ["carrot","an orange vegetable that grows under the ground","Rabbits love to munch a carrot.","Double R, single T: ca-RR-ot."],
-  ["pillow","a soft cushion for your head in bed","I had a pillow fight with my brother.","Double L: pi-LL-ow."],
-  ["butterfly","an insect with large, colourful wings","A butterfly landed on the hibiscus flower.","butter + fly: two small words joined!"],
-
-  ["knife","a tool with a sharp blade for cutting","Use a butter knife to spread the jam.","Silent K at the start!"],
-  ["write","to put words on paper","Please write your name at the top.","Silent W at the start!"],
-  ["thumb","the short, thick finger on your hand","I hurt my thumb while playing cricket.","Silent B at the end: thum-B."],
-  ["castle","a big, strong building where kings and queens lived","The king lived in a castle on a hill.","Silent T: cas-T-le."],
-  ["honest","always telling the truth","The honest boy returned the lost purse.","Silent H at the start!"],
-  ["knock","to hit a door to tell someone you are there","Please knock before you come in.","Silent K at the start and -CK at the end."],
-  ["island","land with water all around it","We took a boat to a small island.","Silent S: i-S-land."],
-  ["whistle","a small thing you blow to make a high sound","The coach blew the whistle to start the game.","Starts with WH, and has a silent T."],
-  ["mirror","a glass that shows your reflection","The kitten was surprised to see itself in the mirror.","Double R in the middle, and it ends with -or."],
-  ["address","the details of where someone lives","Write your address on the envelope.","Double D and double S: a-DD-re-SS."],
-
-  ["colour","red, blue and green are examples of this","What is your favourite colour?","British spelling ends in -OUR.",["color"]],
-  ["favourite","the one you like the most","Payasam is my favourite sweet.","favour + ite.",["favorite"]],
-  ["neighbour","a person who lives next to you","Our neighbour gave us jackfruit from her tree.","It has -EIGH- like 'eight', and ends in -OUR.",["neighbor"]],
-  ["station","a place where trains or buses stop","The train reached the station on time.","The 'shun' sound is spelled -TION."],
-  ["question","something you ask to get an answer","Raise your hand if you have a question.","Starts with QU, ends with -TION."],
-  ["holiday","a day off from school or work","We visited the hills during the holiday.","holi + day, with only one L."],
-  ["breakfast","the first meal of the day","We had idli for breakfast.","break + fast: two words joined!"],
-  ["elephant","a very large animal with a trunk","The elephant sprayed water with its trunk.","The 'f' sound is spelled PH."],
-  ["library","a place full of books you can borrow","I borrowed a story book from the library.","Don't forget the first R: lib-R-ary."],
-  ["believe","to think something is true","I believe you can do it!","Never beLIEve a LIE: bel-IE-ve."],
-
-  ["enormous","very, very big","The elephant left enormous footprints in the mud.","It ends with -OUS, like famous."],
-  ["difficult","hard to do or understand","This puzzle is difficult but fun.","Double F: di-FF-icult."],
-  ["beautiful","very pretty to look at","The sunset over the sea was beautiful.","It starts like 'beauty': b-e-a-u."],
-  ["February","the second month of the year","February is the shortest month.","Remember the hidden R: Feb-R-uary."],
-  ["delicious","very tasty","The mango was juicy and delicious.","It ends with -CIOUS."],
-  ["calendar","a chart that shows the days and months","Mark the exam date on the calendar.","It ends with -DAR, not -der."],
-  ["adventure","an exciting journey or experience","Our trip to the forest was a real adventure.","ad + venture."],
-  ["exercise","activity that keeps your body fit","We do exercise every morning at assembly.","It ends with -CISE."],
-  ["dangerous","likely to hurt you","It is dangerous to play near the road.","danger + ous."],
-  ["vegetable","a plant we eat, like beans or spinach","Spinach is a healthy vegetable.","Say it slowly: veg-e-ta-ble."],
-
-  ["scissors","a tool with two blades for cutting paper","Cut along the line with your scissors.","Starts with SC, and has double S in the middle: sci-SS-ors."],
-  ["receive","to get something that is given to you","Did you receive my birthday card?","I before E, except after C: rec-EI-ve."],
-  ["environment","the air, water and land around us","We must keep our environment clean.","There's a hidden N: enviro-N-ment."],
-  ["necessary","needed; something you must have","Water is necessary for plants to grow.","One Collar and two Sleeves: one C, double S."],
-  ["separate","to keep things apart","Separate the wet waste from the dry waste.","There's A RAT in sep-A-RAT-e!"],
-  ["temperature","how hot or cold something is","The nurse checked my temperature.","Say it in parts: tem-per-a-ture."],
-  ["Wednesday","the day after Tuesday","We have art class every Wednesday.","Say it the funny way: WED-NES-day."],
-  ["knowledge","what you know and have learnt","Reading books grows your knowledge.","Silent K, and it hides a 'ledge': know-LEDGE."],
-  ["surprise","something you did not expect","We planned a surprise for Teachers' Day.","Don't forget the first R: suR-prise."],
-  ["government","the group of people who run a country or state","The government built a new school in our village.","There's a hidden N: gover-N-ment."]
+  /* Level 1 · Base Camp */
+  [
+    ["friend", "a person you like, who likes you too", "My friend shared her umbrella with me in the rain.", "fr-I-E-nd: a friend stays with you till the END."],
+    ["yellow", "the colour of a ripe banana", "The sunflower is bright yellow.", "Double L in the middle: ye-LL-ow."],
+    ["rabbit", "a small animal with long ears that hops", "The rabbit nibbled a fresh carrot.", "Double B: ra-BB-it."],
+    ["animal", "a living thing that can move, like a dog or an elephant", "The elephant is the biggest animal in our zoo.", "Say it in parts: an-i-mal."],
+    ["window", "an opening in a wall, with glass, that lets in light", "Please open the window to let in the breeze.", "win + dow."],
+    ["basket", "a container made of woven strips", "She carried mangoes in a basket.", "bas + ket."],
+    ["summer", "the hottest season of the year", "We visit Grandma every summer.", "Double M: su-MM-er."],
+    ["bottle", "a container for liquids, with a narrow neck", "Fill your water bottle before the trip.", "Double T: bo-TT-le."],
+    ["orange", "a round, juicy fruit; also a colour", "I had a sweet orange at lunch.", "or + ange."],
+    ["morning", "the early part of the day", "The birds sing every morning.", "morn + ing."],
+    ["monkey", "an animal with a long tail that climbs trees", "The monkey jumped from branch to branch.", "It ends with -EY, like key."],
+    ["garden", "a place where flowers and vegetables grow", "We planted tomatoes in our garden.", "gar + den."],
+    ["flower", "the colourful part of a plant", "She put a jasmine flower in her hair.", "Spelled with OW: fl-OW-er."],
+    ["chair", "a seat with a back, for one person", "Please sit on the chair.", "CH at the start, AIR at the end: ch-AIR."],
+    ["teacher", "a person who helps you learn", "Our teacher read us a funny story.", "teach + er."],
+    ["mother", "your mum", "My mother makes the best appam.", "It has OTH in the middle, like 'brother'."],
+    ["water", "the clear liquid we drink", "Drink plenty of water on a hot day.", "wa + ter."],
+    ["happy", "feeling glad", "The puppy looked happy to see me.", "Double P: ha-PP-y."],
+    ["jacket", "a short coat", "Wear a jacket when it is cold.", "It has -CK- in the middle."],
+    ["candle", "a stick of wax that gives light", "We lit a candle on the birthday cake.", "can + dle."],
+    ["rainbow", "an arc of colours in the sky after rain", "We saw a rainbow after the rain.", "rain + bow: two words joined!"],
+    ["doctor", "a person who treats sick people", "The doctor checked my throat.", "It ends with -OR, not -er."],
+    ["number", "a word or sign for counting, like five", "Write the number seven on the board.", "num + ber."],
+    ["family", "parents, children and relatives together", "My family goes to the beach on Sundays.", "fam + i + ly."],
+    ["dinner", "the evening meal", "We had rice and fish curry for dinner.", "Double N: di-NN-er."]
+  ],
+  /* Level 2 · Meadow Trail */
+  [
+    ["because", "for the reason that", "I wore a raincoat because it was raining.", "Big Elephants Can Always Understand Small Elephants!"],
+    ["people", "men, women and children", "Many people came to watch the boat race.", "There's a quiet O hiding in it: pe-O-ple."],
+    ["kitchen", "the room where food is cooked", "Amma is making dosa in the kitchen.", "Don't forget the quiet T: ki-T-chen."],
+    ["pencil", "a tool for writing, with a grey lead inside", "Sharpen your pencil before the test.", "It ends with -cil, not -sil."],
+    ["laugh", "to make happy sounds when something is funny", "The clown made all the children laugh.", "The 'f' sound is spelled GH: lau-GH."],
+    ["balloon", "a rubber bag filled with air", "The red balloon floated up into the sky.", "Two L's AND two O's: ba-LL-OO-n."],
+    ["ladder", "a set of steps used for climbing", "Appa climbed the ladder to clean the fan.", "Double D: la-DD-er."],
+    ["carrot", "an orange vegetable that grows under the ground", "Rabbits love to munch a carrot.", "Double R, single T: ca-RR-ot."],
+    ["pillow", "a soft cushion for your head in bed", "I had a pillow fight with my brother.", "Double L: pi-LL-ow."],
+    ["butterfly", "an insect with large, colourful wings", "A butterfly landed on the hibiscus flower.", "butter + fly: two small words joined!"],
+    ["picture", "a drawing, painting or photo", "I drew a picture of my house.", "It ends with -TURE."],
+    ["school", "a place where children learn", "Our school has a big playground.", "The CH sounds like K: s-CH-ool."],
+    ["listen", "to pay attention to sounds", "Listen carefully to the story.", "Silent T: lis-T-en."],
+    ["minute", "sixty seconds", "Wait a minute, I'm coming!", "min + ute."],
+    ["tomato", "a red, juicy fruit used in cooking", "Amma added a tomato to the curry.", "to + ma + to."],
+    ["giraffe", "a very tall animal with a long neck", "The giraffe ate leaves from the top of the tree.", "One R, double F: gi-R-a-FF-e."],
+    ["cousin", "the child of your aunt or uncle", "My cousin is visiting us this weekend.", "It has OU but sounds like 'cuz': c-OU-sin."],
+    ["lesson", "something you learn in class", "Today's lesson was about plants.", "Double S: le-SS-on."],
+    ["parrot", "a colourful bird that can copy words", "The green parrot said hello!", "Double R: pa-RR-ot."],
+    ["village", "a small group of houses in the countryside", "My grandparents live in a village near the river.", "Double L, and it ends with -AGE."],
+    ["busy", "having a lot to do", "Appa is busy at work today.", "Spelled with a U, but it sounds like 'bizzy'."],
+    ["sugar", "a sweet powder we add to tea", "Please add one spoon of sugar.", "It starts with S but sounds like 'sh'."],
+    ["puzzle", "a game or question that makes you think", "I finished the jigsaw puzzle!", "Double Z: pu-ZZ-le."],
+    ["trouble", "a problem or difficulty", "The naughty puppy got into trouble.", "It has OU, like 'double'."],
+    ["kitten", "a baby cat", "The kitten played with a ball of wool.", "Double T: ki-TT-en."]
+  ],
+  /* Level 3 · Pine Forest */
+  [
+    ["knife", "a tool with a sharp blade for cutting", "Use a butter knife to spread the jam.", "Silent K at the start!"],
+    ["write", "to put words on paper", "Please write your name at the top.", "Silent W at the start!"],
+    ["thumb", "the short, thick finger on your hand", "I hurt my thumb while playing cricket.", "Silent B at the end: thum-B."],
+    ["castle", "a big, strong building where kings and queens lived", "The king lived in a castle on a hill.", "Silent T: cas-T-le."],
+    ["honest", "always telling the truth", "The honest boy returned the lost purse.", "Silent H at the start!"],
+    ["knock", "to hit a door to tell someone you are there", "Please knock before you come in.", "Silent K at the start and -CK at the end."],
+    ["island", "land with water all around it", "We took a boat to a small island.", "Silent S: i-S-land."],
+    ["whistle", "a small thing you blow to make a high sound", "The coach blew the whistle to start the game.", "Starts with WH, and has a silent T."],
+    ["mirror", "a glass that shows your reflection", "The kitten was surprised to see itself in the mirror.", "Double R in the middle, and it ends with -or."],
+    ["address", "the details of where someone lives", "Write your address on the envelope.", "Double D and double S: a-DD-re-SS."],
+    ["lamb", "a baby sheep", "The little lamb followed its mother.", "Silent B at the end: lam-B."],
+    ["comb", "a tool for making your hair neat", "Use a comb to tidy your hair.", "Silent B at the end: com-B."],
+    ["knee", "the joint in the middle of your leg", "I scraped my knee on the playground.", "Silent K at the start!"],
+    ["wrist", "the joint between your hand and your arm", "She wears a watch on her wrist.", "Silent W at the start!"],
+    ["climb", "to go up using your hands and feet", "Let's climb to the top of the hill!", "Silent B at the end: clim-B."],
+    ["answer", "a reply to a question", "I know the answer to that riddle!", "Silent W: ans-W-er."],
+    ["autumn", "the season when leaves fall", "Leaves turn orange in autumn.", "Silent N at the end: autum-N."],
+    ["ghost", "a spirit in spooky stories", "The story was about a friendly ghost.", "Silent H after the G: g-H-ost."],
+    ["rhyme", "words that end with the same sound", "'Cat' and 'hat' rhyme.", "Starts with RH, and the Y says 'eye'."],
+    ["wrong", "not correct", "Oops, I got on the wrong bus!", "Silent W at the start!"],
+    ["guard", "a person who keeps watch", "The guard opened the gate for us.", "Silent U after the G: g-U-ard."],
+    ["sword", "a long, sharp blade used by knights", "The knight held up his sword.", "Silent W: s-W-ord."],
+    ["cupboard", "a cabinet with shelves and a door", "The plates are in the cupboard.", "cup + board, but the P is quiet!"],
+    ["biscuit", "a small, flat, sweet snack", "I dipped my biscuit in my tea.", "It has a silent U: bisc-U-it."],
+    ["hour", "sixty minutes", "The film lasted one hour.", "Silent H at the start!"]
+  ],
+  /* Level 4 · Rocky Ridge */
+  [
+    ["colour", "red, blue and green are examples of this", "What is your favourite colour?", "British spelling ends in -OUR.", ["color"]],
+    ["favourite", "the one you like the most", "Payasam is my favourite sweet.", "favour + ite.", ["favorite"]],
+    ["neighbour", "a person who lives next to you", "Our neighbour gave us jackfruit from her tree.", "It has -EIGH- like 'eight', and ends in -OUR.", ["neighbor"]],
+    ["station", "a place where trains or buses stop", "The train reached the station on time.", "The 'shun' sound is spelled -TION."],
+    ["question", "something you ask to get an answer", "Raise your hand if you have a question.", "Starts with QU, ends with -TION."],
+    ["holiday", "a day off from school or work", "We visited the hills during the holiday.", "holi + day, with only one L."],
+    ["breakfast", "the first meal of the day", "We had idli for breakfast.", "break + fast: two words joined!"],
+    ["elephant", "a very large animal with a trunk", "The elephant sprayed water with its trunk.", "The 'f' sound is spelled PH."],
+    ["library", "a place full of books you can borrow", "I borrowed a story book from the library.", "Don't forget the first R: lib-R-ary."],
+    ["believe", "to think something is true", "I believe you can do it!", "Never beLIEve a LIE: bel-IE-ve."],
+    ["dolphin", "a clever sea animal that swims and jumps", "A dolphin leapt out of the waves.", "The 'f' sound is spelled PH."],
+    ["alphabet", "all the letters from A to Z", "There are 26 letters in the English alphabet.", "The 'f' sound is spelled PH: al-PH-abet."],
+    ["nation", "a country and its people", "India is a nation of many languages.", "It ends with -TION."],
+    ["action", "something you do", "The film was full of action.", "act + ion."],
+    ["field", "an open area of grass", "The children played football in the field.", "I before E: f-IE-ld."],
+    ["piece", "a part of something", "May I have a piece of cake?", "A PIEce of PIE: p-IE-ce."],
+    ["chief", "the leader of a group", "The chief guest gave out the prizes.", "I before E: ch-IE-f."],
+    ["behaviour", "the way someone acts", "Our class won a prize for good behaviour.", "British spelling ends in -OUR.", ["behavior"]],
+    ["centre", "the middle of something", "Put the vase in the centre of the table.", "British spelling ends in -RE.", ["center"]],
+    ["metre", "a measure of length", "The rope is one metre long.", "British spelling ends in -RE.", ["meter"]],
+    ["journey", "a trip from one place to another", "The train journey took six hours.", "It has OUR, and ends in -EY."],
+    ["machine", "a thing that does work for us", "The washing machine is very noisy.", "The 'sh' sound is spelled CH: ma-CH-ine."],
+    ["brought", "the past of 'bring'", "She brought sweets for the whole class.", "It has -OUGHT, like 'thought'."],
+    ["caught", "the past of 'catch'", "He caught the ball with one hand.", "It has -AUGHT, like 'taught'."],
+    ["tongue", "the soft part in your mouth that tastes food", "The ice cream turned my tongue blue!", "It ends with a silent -UE."]
+  ],
+  /* Level 5 · Snow Field */
+  [
+    ["enormous", "very, very big", "The elephant left enormous footprints in the mud.", "It ends with -OUS, like famous."],
+    ["difficult", "hard to do or understand", "This puzzle is difficult but fun.", "Double F: di-FF-icult."],
+    ["beautiful", "very pretty to look at", "The sunset over the sea was beautiful.", "It starts like 'beauty': b-e-a-u."],
+    ["February", "the second month of the year", "February is the shortest month.", "Remember the hidden R: Feb-R-uary."],
+    ["delicious", "very tasty", "The mango was juicy and delicious.", "It ends with -CIOUS."],
+    ["calendar", "a chart that shows the days and months", "Mark the exam date on the calendar.", "It ends with -DAR, not -der."],
+    ["adventure", "an exciting journey or experience", "Our trip to the forest was a real adventure.", "ad + venture."],
+    ["exercise", "activity that keeps your body fit", "We do exercise every morning at assembly.", "It ends with -CISE."],
+    ["dangerous", "likely to hurt you", "It is dangerous to play near the road.", "danger + ous."],
+    ["vegetable", "a plant we eat, like beans or spinach", "Spinach is a healthy vegetable.", "Say it slowly: veg-e-ta-ble."],
+    ["famous", "known by many people", "The Taj Mahal is a famous building.", "It ends with -OUS."],
+    ["nervous", "a little worried or scared", "I felt nervous before my dance show.", "It ends with -OUS."],
+    ["precious", "very valuable", "Grandma's ring is very precious to her.", "It ends with -CIOUS, like delicious."],
+    ["special", "better or different from usual", "Today is a special day. It's my birthday!", "The 'sh' sound is spelled CI: spe-CI-al."],
+    ["imagine", "to make a picture in your mind", "Imagine you can fly like a bird!", "im + ag + ine."],
+    ["different", "not the same", "My sister and I like different colours.", "Double F: di-FF-erent."],
+    ["important", "something that matters a lot", "It is important to brush your teeth.", "im + port + ant."],
+    ["language", "the words people use to talk", "Malayalam is the language of Kerala.", "It ends with -UAGE: lang-UAGE."],
+    ["medicine", "something that helps you get better when you are ill", "The doctor gave me medicine for my cough.", "It has DIC in the middle: me-DIC-ine."],
+    ["strength", "how strong someone is", "Ants carry food with great strength.", "strong becomes strength: it has NG + TH."],
+    ["triangle", "a shape with three sides", "A slice of pizza looks like a triangle.", "tri + angle."],
+    ["excited", "very happy and eager", "We were excited about the school trip.", "ex + cited: the C sounds like S."],
+    ["probably", "most likely", "It will probably rain this evening.", "prob + ab + ly."],
+    ["remember", "to keep something in your mind", "Remember to bring your lunch box.", "re + mem + ber."],
+    ["together", "with each other", "Let's finish the puzzle together.", "to + get + her!"]
+  ],
+  /* Level 6 · Summit */
+  [
+    ["scissors", "a tool with two blades for cutting paper", "Cut along the line with your scissors.", "Starts with SC, and has double S in the middle: sci-SS-ors."],
+    ["receive", "to get something that is given to you", "Did you receive my birthday card?", "I before E, except after C: rec-EI-ve."],
+    ["environment", "the air, water and land around us", "We must keep our environment clean.", "There's a hidden N: enviro-N-ment."],
+    ["necessary", "needed; something you must have", "Water is necessary for plants to grow.", "One Collar and two Sleeves: one C, double S."],
+    ["separate", "to keep things apart", "Separate the wet waste from the dry waste.", "There's A RAT in sep-A-RAT-e!"],
+    ["temperature", "how hot or cold something is", "The nurse checked my temperature.", "Say it in parts: tem-per-a-ture."],
+    ["Wednesday", "the day after Tuesday", "We have art class every Wednesday.", "Say it the funny way: WED-NES-day."],
+    ["knowledge", "what you know and have learnt", "Reading books grows your knowledge.", "Silent K, and it hides a 'ledge': know-LEDGE."],
+    ["surprise", "something you did not expect", "We planned a surprise for Teachers' Day.", "Don't forget the first R: suR-prise."],
+    ["government", "the group of people who run a country or state", "The government built a new school in our village.", "There's a hidden N: gover-N-ment."],
+    ["accident", "something bad that happens by mistake", "Spilling the milk was an accident.", "Double C: a-CC-ident."],
+    ["beginning", "the start of something", "The beginning of the story was exciting.", "begin + N + ing: double N before -ing."],
+    ["disappear", "to go out of sight", "The magician made the coin disappear!", "dis + appear: one S, double P."],
+    ["embarrass", "to make someone feel shy or silly", "Please don't embarrass me in front of my friends!", "Double R AND double S: emba-RR-a-SS."],
+    ["occasion", "a special event", "A wedding is a happy occasion.", "Double C, single S: o-CC-a-S-ion."],
+    ["restaurant", "a place where you pay to eat a meal", "We had dosa at a restaurant.", "It has AU in the middle: rest-AU-rant."],
+    ["mischief", "naughty behaviour", "The monkey was full of mischief.", "It ends with CHIEF, like a chief."],
+    ["rhythm", "a regular beat in music", "Clap your hands to the rhythm.", "No A, E, I, O or U! r-H-Y-th-M."],
+    ["committee", "a group chosen to make decisions", "The school committee planned sports day.", "Double M, double T, double E!"],
+    ["pronunciation", "the way a word is said", "Her pronunciation is very clear.", "It's pro-NUN-ciation, not pro-NOUN-ciation!"],
+    ["thorough", "done completely and carefully", "Do a thorough check of your answers.", "thor + ough."],
+    ["foreign", "from another country", "We met a foreign tourist at the beach.", "It has a hidden G: forei-G-n."],
+    ["secretary", "a person who looks after letters and records", "The school secretary rang the bell.", "secret + ary."],
+    ["parallel", "lines that never meet", "Railway tracks are parallel lines.", "One R, double L, then one L: pa-R-a-LL-e-L."],
+    ["achieve", "to succeed in doing something", "Work hard and you will achieve your goals.", "I before E: ach-IE-ve."]
+  ]
 ];
 
 const LEVELS = [
@@ -463,7 +566,7 @@ const LEVELS = [
 ];
 const WORD = {};
 LEVELS.forEach((L,i)=>{
-  L.words = ALL_WORDS.slice(i*10, i*10+10).map(a=>{
+  L.words = ALL_WORDS[i].map(a=>{
     const key = a[0].toLowerCase();
     WORD[key] = {key, level:L.id, word:a[0], meaning:a[1], sentence:a[2], tip:a[3]||"", alt:(a[4]||[]).map(s=>s.toLowerCase())};
     return key;
@@ -473,6 +576,7 @@ LEVELS.forEach((L,i)=>{
 /* Map coordinates (viewBox 360 x 430): trailhead, then the camp reached after each level */
 const PTS = [[180,412],[92,352],[262,302],[128,246],[238,192],[158,134],[180,62]];
 
+const ROUND_SIZE = 10;
 const POINTS = [10,8,6,4,2];
 const BRAVE_POINTS = 1;
 const MAX_TRIES = 5;
@@ -841,7 +945,7 @@ function ensureName(){ if(!DB.last){ DB.last = "Climber"; $("nameIn").value="Cli
 /* ---------- ROUNDS ---------- */
 function startLevel(i){
   ensureName(); audio();
-  G.mode="level"; G.levelIdx=i; G.queue = shuffle(LEVELS[i].words);
+  G.mode="level"; G.levelIdx=i; G.queue = pickRound(LEVELS[i].words);
   beginRound();
 }
 function startTent(){
@@ -851,12 +955,18 @@ function startTent(){
   if(!G.queue.length) return;
   beginRound();
 }
+/* pick 10: words this child has seen least come first, ties broken randomly */
+function pickRound(pool){
+  const seen = player().seen || {};
+  return shuffle(pool).sort((a,b)=>(seen[a]||0)-(seen[b]||0)).slice(0, ROUND_SIZE);
+}
 function beginRound(){ G.idx=0; G.roundPts=0; G.firstTries=0; show("sPlay"); nextWord(true); }
 function nextWord(first){
   stopMic();
   if(!first) G.idx++;
   if(G.idx>=G.queue.length){ endRound(); return; }
   G.cur = WORD[G.queue[G.idx]]; G.target = norm(G.cur.word);
+  { const p = player(); p.seen = p.seen || {}; p.seen[G.cur.key] = (p.seen[G.cur.key]||0) + 1; }
   G.tries=1; G.phase="spell"; G.lastOps=null; G.usedMic=false;
   setupInput();
   $("meaning").classList.remove("show");

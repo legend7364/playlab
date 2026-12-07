@@ -30,7 +30,9 @@ def load_words():
     html = GAME.read_text(encoding="utf-8")
     start = html.index("const ALL_WORDS = ") + len("const ALL_WORDS = ")
     end = html.index("];", start) + 1
-    return json.loads(html[start:end])
+    data = json.loads(re.sub(r"/\*.*?\*/", "", html[start:end]))
+    # the list is grouped by level: [[level 1 words], [level 2 words], ...]
+    return [w for level in data for w in level] if data and isinstance(data[0][0], list) else data
 
 
 async def speak(text, path, voice, rate):
