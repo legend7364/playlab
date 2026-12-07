@@ -53,6 +53,7 @@
   .toggles{display:flex;gap:8px;flex-wrap:wrap}
   .tog{border:3px solid #e3e8ef;background:#fff;border-radius:999px;padding:6px 12px;font:inherit;font-size:15px;font-weight:600;cursor:pointer;color:var(--ink)}
   .tog.on{border-color:var(--sky);background:#e6f4ff}
+  .voiceSel{flex:1;min-width:0;font:inherit;font-size:15px;padding:8px 10px;border:3px solid #bfe3ff;border-radius:12px;background:#fff;color:var(--ink)}
   .stats{display:flex;gap:8px;flex-wrap:wrap}
   .stat{flex:1;min-width:90px;background:#eef7ff;border-radius:14px;padding:8px;text-align:center}
   .stat b{display:block;font-size:24px;color:var(--skyD)}
@@ -251,6 +252,12 @@
       <button class="tog" id="togMic">🎤 Speak letters</button>
     </div>
     <div class="note" id="micNote"></div>
+    <label class="lbl" for="voiceSel" style="margin-top:12px">Voice</label>
+    <div class="row">
+      <select id="voiceSel" class="voiceSel"></select>
+      <button class="btn blue small" id="voiceTest">▶ Test</button>
+    </div>
+    <div class="note" id="voiceNow"></div>
   </div>
 
   <div class="foot">
@@ -540,7 +547,7 @@ const STORE_KEY = "deltanuva.spellbee.v2";
 let DB = {players:{}, last:"", settings:{sound:true, mic:false, auto:true}, log:[]};
 let canStore = true;
 function load(){
-  try{ const raw = localStorage.getItem(STORE_KEY); if(raw){ const d = JSON.parse(raw); DB = Object.assign(DB, d); DB.settings = Object.assign({sound:true,mic:false,auto:true}, d.settings||{}); DB.log = d.log||[]; } }
+  try{ const raw = localStorage.getItem(STORE_KEY); if(raw){ const d = JSON.parse(raw); DB = Object.assign(DB, d); DB.settings = Object.assign({sound:true,mic:false,auto:true,voice:""}, d.settings||{}); DB.log = d.log||[]; } }
   catch(e){ canStore = false; }
 }
 function save(){ if(!canStore) return; try{ localStorage.setItem(STORE_KEY, JSON.stringify(DB)); }catch(e){ canStore=false; } }
@@ -557,38 +564,82 @@ function logAttempt(o){ DB.log.push(o); if(DB.log.length>5000) DB.log.splice(0, 
    ===================================================================== */
 const synth = window.speechSynthesis;
 let voice = null;
-const PREFERRED = [/Sonia/i,/Libby/i,/Maisie/i,/Hazel/i,/Google UK English Female/i,/Serena/i,/Kate/i,/Stephanie/i,/Martha/i,/Susan/i];
-const MALEISH = /\bmale\b|Daniel|Arthur|George|Ryan|Thomas|Oliver|Alfie|Elliot|Ethan|Noah|Brian|Malcolm|Google UK English Male/i;
+/* Ranked for clarity: neural/"Natural" British female voices first, then good network voices, then device voices */
+const RANK = [
+  v=>/en[-_]GB/i.test(v.lang) && /(Sonia|Libby|Maisie|Bella|Hollie|Olivia|Abbi|Mia)/i.test(v.name) && /Natural|Online|Neural/i.test(v.name),
+  v=>/Google UK English Female/i.test(v.name),
+  v=>/en[-_]GB/i.test(v.lang) && /en-gb-x-gb[acg]/i.test((v.voiceURI||"")+" "+v.name),   // Android Google female voices
+  v=>/en[-_]GB/i.test(v.lang) && /(Serena|Kate|Stephanie|Martha|Flo|Sandy|Shelley)/i.test(v.name), // Apple
+  v=>/en[-_]GB/i.test(v.lang) && /(Hazel|Susan|Libby|Sonia)/i.test(v.name),                // Windows desktop
+  v=>/en[-_]GB/i.test(v.lang) && /female|woman/i.test(v.name),
+  v=>/en[-_]GB/i.test(v.lang) && !MALEISH.test(v.name),
+  v=>/^en/i.test(v.lang) && /Natural|Online|Neural/i.test(v.name) && /(Aria|Jenny|Ava|Emma|Neerja|Natasha|Clara|Sonia)/i.test(v.name),
+  v=>/^en/i.test(v.lang) && /female|Samantha|Karen|Moira|Tessa|Veena|Zira/i.test(v.name),
+  v=>/^en/i.test(v.lang)
+];
+const MALEISH = /\bmale\b|Daniel|Arthur|George|Ryan|Thomas|Oliver|Alfie|Elliot|Ethan|Noah|Brian|Malcolm|Rishi|gbb|gbd/i;
+function englishVoices(){ return synth ? synth.getVoices().filter(v=>/^en/i.test(v.lang)) : []; }
 function chooseVoice(){
   if(!synth) return;
-  const vs = synth.getVoices(); if(!vs.length) return;
-  const gb = vs.filter(v=>/en[-_]GB/i.test(v.lang));
-  for(const re of PREFERRED){ const v = gb.find(x=>re.test(x.name)); if(v){ voice=v; return; } }
-  voice = gb.find(v=>/female|woman/i.test(v.name)) || gb.find(v=>!MALEISH.test(v.name)) || gb[0] ||
-          vs.find(v=>/^en/i.test(v.lang) && /female/i.test(v.name)) || vs.find(v=>/^en/i.test(v.lang)) || null;
+  const vs = englishVoices(); if(!vs.length){ fillVoicePicker(); return; }
+  const chosen = DB.settings.voice && vs.find(v=>v.voiceURI===DB.settings.voice);
+  if(chosen){ voice = chosen; }
+  else { voice = null; for(const test of RANK){ const v = vs.find(test); if(v){ voice=v; break; } } }
+  fillVoicePicker();
 }
-if(synth){ chooseVoice(); if("onvoiceschanged" in synth) synth.onvoiceschanged = chooseVoice; }
+if(synth){ setTimeout(chooseVoice, 0); if("onvoiceschanged" in synth) synth.onvoiceschanged = chooseVoice; }
+
+/* Optional studio recordings: spellbee/audio/manifest.json lists available clips, e.g. ["basket","basket-meaning",...].
+   If a clip exists it is played instead of the browser voice, so every device sounds the same. */
+let CLIPS = new Set();
+try{
+  fetch("audio/manifest.json",{cache:"no-cache"}).then(r=>r.ok?r.json():[]).then(list=>{ CLIPS = new Set(list||[]); }).catch(()=>{});
+}catch(e){}
+let clipAudio = null;
+
 let speakToken = 0;
-function stopSpeech(){ speakToken++; if(synth) synth.cancel(); }
-/* items: [text, rate, pauseAfterMs] — spoken one after another with real pauses */
+function stopSpeech(){ speakToken++; if(synth) synth.cancel(); if(clipAudio){ try{ clipAudio.pause(); }catch(e){} clipAudio=null; } }
+/* items: [text, rate, pauseAfterMs, clipName] — spoken one after another with real pauses */
 function speakSeq(items){
-  if(!synth) return;
   stopSpeech(); const token = speakToken; let i = 0;
   const next = ()=>{
     if(token!==speakToken || i>=items.length) return;
-    const [text, rate, pause] = items[i++];
-    const u = new SpeechSynthesisUtterance(text);
-    if(voice){ u.voice = voice; u.lang = voice.lang; } else u.lang = "en-GB";
-    u.rate = rate||0.85; u.pitch = 1;
+    const [text, rate, pause, clip] = items[i++];
     let moved = false;
     const go = ()=>{ if(moved) return; moved = true; setTimeout(next, pause||0); };
+    if(clip && CLIPS.has(clip)){
+      const a = new Audio("audio/"+encodeURIComponent(clip)+".mp3");
+      a.preservesPitch = true; a.playbackRate = rate<0.7 ? 0.75 : 1;
+      const fallback = ()=>{ if(moved) return; moved = true; CLIPS.delete(clip); i--; next(); };
+      a.onended = go; a.onerror = fallback;
+      clipAudio = a; a.play().catch(fallback);
+      return;
+    }
+    if(!synth){ go(); return; }
+    // a full stop after a single word gives a clearer, complete pronunciation
+    const u = new SpeechSynthesisUtterance(/\s/.test(text) || /[.!?]$/.test(text) ? text : text+".");
+    if(voice){ u.voice = voice; u.lang = voice.lang; } else u.lang = "en-GB";
+    u.rate = rate||0.9; u.pitch = 1; u.volume = 1;
     u.onend = go; u.onerror = go;
     synth.speak(u);
   };
   next();
 }
-const say = (text, rate) => speakSeq([[text, rate||0.85, 0]]);
-const sayWordTwice = () => speakSeq([[G.cur.word, 0.8, 1600],[G.cur.word, 0.8, 0]]);
+const RATE = {word:0.88, slow:0.62, talk:0.92};
+const wordItem = (pause, rate) => [G.cur.word, rate||RATE.word, pause||0, G.cur.key];
+const sayWordTwice = () => speakSeq([wordItem(1600), wordItem(0)]);
+
+/* Voice picker (Settings) so a teacher can pick the clearest voice on that device */
+function fillVoicePicker(){
+  const sel = document.getElementById("voiceSel"); if(!sel) return;
+  const vs = englishVoices();
+  const gbFirst = vs.slice().sort((a,b)=>(/en[-_]GB/i.test(b.lang)-/en[-_]GB/i.test(a.lang)) || a.name.localeCompare(b.name));
+  sel.innerHTML = '<option value="">Best British female (automatic)</option>' +
+    gbFirst.map(v=>'<option value="'+esc(v.voiceURI)+'">'+esc(v.name)+' ('+esc(v.lang)+')</option>').join("");
+  sel.value = DB.settings.voice && vs.some(v=>v.voiceURI===DB.settings.voice) ? DB.settings.voice : "";
+  const now = document.getElementById("voiceNow");
+  if(now) now.textContent = CLIPS.size ? "Studio recordings are used where available." : (voice ? "Now using: "+voice.name : "No English voice found on this device.");
+}
 
 /* little sound effects */
 let actx = null;
@@ -781,6 +832,8 @@ $("nameIn").addEventListener("input", e=>{ DB.last = e.target.value.trim().slice
 $("togSound").onclick = ()=>{ DB.settings.sound=!DB.settings.sound; save(); renderStart(); };
 $("togAuto").onclick = ()=>{ DB.settings.auto=!DB.settings.auto; save(); renderStart(); };
 $("togMic").onclick = ()=>{ if(!SR){ toast("🎤","Speak letters needs Chrome or Edge."); return; } DB.settings.mic=!DB.settings.mic; save(); renderStart(); };
+$("voiceSel").onchange = e=>{ DB.settings.voice = e.target.value; save(); chooseVoice(); speakSeq([["basket", RATE.word, 900],["The elephant left enormous footprints in the mud.", RATE.talk, 0]]); };
+$("voiceTest").onclick = ()=>speakSeq([["basket", RATE.word, 900],["necessary", RATE.word, 900],["The elephant left enormous footprints in the mud.", RATE.talk, 0]]);
 $("climbBtn").onclick = ()=>{ const k = climbed(player()); startLevel(k>=6?0:k); };
 $("tentBtn").onclick = startTent;
 function ensureName(){ if(!DB.last){ DB.last = "Climber"; $("nameIn").value="Climber"; } player(); save(); }
@@ -841,10 +894,10 @@ function setBubble(text, kind){
 }
 
 /* ---------- LISTEN BUTTONS (meaning & sentence only when asked) ---------- */
-$("bHear").onclick = ()=>speakSeq([[G.cur.word, 0.8, 0]]);
-$("bSlow").onclick = ()=>speakSeq([[G.cur.word, 0.45, 0]]);
-$("bSent").onclick = ()=>speakSeq([[G.cur.sentence, 0.85, 0]]);
-$("bMean").onclick = ()=>{ const m=$("meaning"); m.innerHTML = "📖 <b>Meaning:</b> "+esc(G.cur.meaning); m.classList.add("show"); speakSeq([[G.cur.meaning, 0.85, 0]]); };
+$("bHear").onclick = ()=>speakSeq([wordItem(0)]);
+$("bSlow").onclick = ()=>speakSeq([wordItem(0, RATE.slow)]);
+$("bSent").onclick = ()=>speakSeq([[G.cur.sentence, RATE.talk, 0, G.cur.key+"-sentence"]]);
+$("bMean").onclick = ()=>{ const m=$("meaning"); m.innerHTML = "📖 <b>Meaning:</b> "+esc(G.cur.meaning); m.classList.add("show"); speakSeq([[G.cur.meaning, RATE.talk, 0, G.cur.key+"-meaning"]]); };
 
 /* ---------- INPUT MODEL ---------- */
 function setupInput(){
@@ -972,14 +1025,14 @@ function check(){
     G.tries++;
     setupInput(); renderTiles(); renderTries();
     setBubble(pick(MSG.oops)+" "+MSG.hint[G.tries], "oops");
-    if(G.tries===2) setTimeout(()=>speakSeq([[G.cur.word, 0.45, 0]]), 500);
+    if(G.tries===2) setTimeout(()=>speakSeq([wordItem(0, RATE.slow)]), 500);
     if(G.tries>=3 && G.cur.tip){ $("tip").innerHTML = "💡 "+esc(G.cur.tip); $("tip").classList.add("show"); }
   } else {
     G.phase="lockin"; G.slots=null; G.free="";
     $("revealWord").textContent = G.cur.word; $("reveal").classList.add("show");
     $("last").innerHTML="";
     setBubble("Phew, that's a tricky one! Here it is. Let's lock it in together 🔒", "oops");
-    speakSeq([[G.cur.word, 0.8, 700],[G.target.split("").join(", "), 0.75, 700],[G.cur.word, 0.8, 0]]);
+    speakSeq([wordItem(700),[G.target.toUpperCase().split("").join(", "), 0.8, 700],wordItem(0)]);
     renderTiles(); renderTries();
   }
   save(); renderPlayHead();
@@ -1156,9 +1209,9 @@ $("resetBtn").onclick = ()=>{
 };
 
 /* tiny hook for automated tests */
-window.__spellbee = {parseSpeech, align, G, WORD, LEVELS, startLevel};
+window.__spellbee = {parseSpeech, align, G, WORD, LEVELS, startLevel, speakSeq};
 
-load(); renderStart();
+load(); renderStart(); chooseVoice();
 })();
 </script>
 </body>
