@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Spell Bee · DeltaNuva PlayLab</title>
-<meta name="description" content="Spell Bee: climb Spelling Mountain and ring the summit bell. A gamified Class 4 spelling practice game by DeltaNuva PlayLab.">
+<title>Spell Bee · Grade 4 · DeltaNuva PlayLab</title>
+<meta name="description" content="Spell Bee: climb Spelling Mountain and ring the summit bell. A gamified Grade 4 spelling practice game by DeltaNuva PlayLab.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -44,6 +44,7 @@
   .hero{text-align:center;padding:4px 0 6px;color:#fff}
   .hero h1{font-size:clamp(34px,7vw,52px);text-shadow:0 3px 0 rgba(20,70,120,.35)}
   .hero h1 span{color:var(--gold)}
+  .hero .grade{display:inline-block;background:#fff;color:var(--skyD);font-weight:700;font-size:16px;border-radius:999px;padding:3px 14px;margin:2px 0 4px;box-shadow:0 3px 0 rgba(20,70,120,.25)}
   .hero p{font-size:17px;margin-top:2px;text-shadow:0 1px 0 rgba(20,70,120,.3)}
   .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
   label.lbl{font-weight:600;font-size:15px;color:var(--muted);display:block;margin-bottom:4px}
@@ -219,6 +220,7 @@
 <section id="sStart" class="screen active">
   <div class="hero">
     <h1>Spell <span>Bee</span> ⛰️</h1>
+    <div class="grade">Grade 4</div>
     <p>Climb Spelling Mountain and ring the bell at the top!</p>
   </div>
 
@@ -258,11 +260,11 @@
       <button class="btn blue small" id="voiceTest">▶ Test</button>
     </div>
     <div class="note" id="voiceNow"></div>
+    <button class="btn ghost small" id="grownBtn" style="margin-top:12px">👩‍🏫 For teachers &amp; parents</button>
   </div>
 
   <div class="foot">
-    Made by <a href="https://www.deltanuva.com/playlab" target="_blank" rel="noopener">DeltaNuva PlayLab</a> ·
-    <button class="linkbtn" id="grownBtn">For teachers &amp; parents</button>
+    Developed by DeltaNuva PlayLab
   </div>
 </section>
 
@@ -342,7 +344,7 @@
       <li><b>Voice:</b> the game uses a British English female voice from the device. The most natural voices are in Microsoft Edge (Sonia/Libby) and Chrome (Google UK English Female).</li>
       <li><b>Speak letters</b> uses the browser's speech recognition (Chrome or Edge). In Chrome, audio is processed by Google's speech service. The game stores no audio. Typing always works too.</li>
       <li><b>Privacy:</b> progress is saved only in this device's browser. Use nicknames, not full names.</li>
-      <li><b>Word list:</b> 150 Class 4 words using British/Indian spelling (colour, favourite). American spellings are also accepted.</li>
+      <li><b>Word list:</b> 150 Grade 4 words using British/Indian spelling (colour, favourite). American spellings are also accepted.</li>
     </ul>
     <p><b>Attempt log:</b> <span id="logCount">0</span> attempts recorded on this device. Download it as a CSV to see which words and hints work best.</p>
     <div class="row" style="margin:10px 0">
